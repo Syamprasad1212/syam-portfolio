@@ -40,24 +40,28 @@ const KEYCAP_SUBLABELS: Record<string, string> = {
 
 export function Skills() {
   const categories = portfolioData.skillCategories;
-  const [activeCategoryId, setActiveCategoryId] = useState(categories[0].id);
-  const activeCategory =
-    categories.find((c) => c.id === activeCategoryId) ?? categories[0];
-
+  const [activeCategoryId, setActiveCategoryId] = useState<string>("all");
   const [selectedSkill, setSelectedSkill] = useState<SkillItem>(
-    activeCategory.skills[0]
+    categories[0].skills[0]
   );
+
+  const activeCategory =
+    activeCategoryId === "all"
+      ? categories.find((c) => c.skills.some((s) => s.id === selectedSkill.id)) ??
+        categories[0]
+      : categories.find((c) => c.id === activeCategoryId) ?? categories[0];
 
   const handleCategoryChange = (categoryId: string) => {
     setActiveCategoryId(categoryId);
-    const nextCat = categories.find((c) => c.id === categoryId);
-    if (nextCat && nextCat.skills.length > 0) {
-      setSelectedSkill(nextCat.skills[0]);
+    if (categoryId !== "all") {
+      const nextCat = categories.find((c) => c.id === categoryId);
+      if (nextCat && nextCat.skills.length > 0) {
+        setSelectedSkill(nextCat.skills[0]);
+      }
     }
   };
 
-  const handleKeycapSelect = (categoryId: string, skill: SkillItem) => {
-    setActiveCategoryId(categoryId);
+  const handleKeycapSelect = (skill: SkillItem) => {
     setSelectedSkill(skill);
   };
 
@@ -67,7 +71,7 @@ export function Skills() {
       index="02"
       label="Engineering Stack"
       title="Interactive Skills & Keycap Lab"
-      subtitle="Scan the core stack at a glance, or press any 3D keycap and category tab below to inspect practical project usage."
+      subtitle="Scan the core stack at a glance, or use the category filters and 3D keycaps below to inspect practical project usage."
     >
       {/* Recruiter Quick-Scan Summary */}
       <div className="mb-8 rounded-2xl border border-border-subtle bg-bg-surface p-5 sm:p-6">
@@ -97,7 +101,48 @@ export function Skills() {
         </div>
       </div>
 
-      {/* 3D Tactile Keycap Keyboard */}
+      {/* Category Selector Tabs (Highlights matching keycaps without hiding others) */}
+      <div
+        role="tablist"
+        aria-label="Skill categories"
+        className="mb-5 flex flex-wrap gap-2"
+      >
+        <button
+          role="tab"
+          aria-selected={activeCategoryId === "all"}
+          type="button"
+          onClick={() => handleCategoryChange("all")}
+          className={`rounded-lg border px-3.5 py-2 font-mono text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            activeCategoryId === "all"
+              ? "border-accent bg-accent-tint text-accent font-semibold"
+              : "border-border-subtle bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary"
+          }`}
+        >
+          All Skills
+        </button>
+
+        {categories.map((cat) => {
+          const isActive = cat.id === activeCategoryId;
+          return (
+            <button
+              key={cat.id}
+              role="tab"
+              aria-selected={isActive}
+              type="button"
+              onClick={() => handleCategoryChange(cat.id)}
+              className={`rounded-lg border px-3.5 py-2 font-mono text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                isActive
+                  ? "border-accent bg-accent-tint text-accent font-semibold"
+                  : "border-border-subtle bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary"
+              }`}
+            >
+              {cat.shortLabel}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 3D Tactile Keycap Keyboard — Always Displays All 13 Keycaps */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -130,29 +175,35 @@ export function Skills() {
           >
             {categories.flatMap((cat) =>
               cat.skills.map((skill) => {
-                const isSelected = selectedSkill.id === skill.id;
-                const isInActiveCategory = cat.id === activeCategory.id;
-                const legend = KEYCAP_LEGENDS[skill.id] ?? skill.name.slice(0, 3).toUpperCase();
-                const sublabel = KEYCAP_SUBLABELS[skill.id] ?? skill.name.split(" ")[0];
+                const isIndividuallySelected = selectedSkill.id === skill.id;
+                const isCategoryHighlighted =
+                  activeCategoryId === "all" || cat.id === activeCategoryId;
+                const legend =
+                  KEYCAP_LEGENDS[skill.id] ?? skill.name.slice(0, 3).toUpperCase();
+                const sublabel =
+                  KEYCAP_SUBLABELS[skill.id] ?? skill.name.split(" ")[0];
 
                 return (
                   <button
                     key={skill.id}
                     type="button"
-                    onClick={() => handleKeycapSelect(cat.id, skill)}
-                    onMouseEnter={() => handleKeycapSelect(cat.id, skill)}
-                    aria-pressed={isSelected}
+                    onClick={() => handleKeycapSelect(skill)}
+                    onMouseEnter={() => handleKeycapSelect(skill)}
+                    aria-pressed={isIndividuallySelected}
+                    data-highlighted={isCategoryHighlighted ? "true" : "false"}
                     className={`group relative flex flex-col items-start justify-between rounded-lg border px-3 py-2.5 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                      isSelected
-                        ? "translate-y-[2px] border-accent bg-accent-tint border-b-2 shadow-inner"
-                        : isInActiveCategory
-                        ? "border-border-strong border-b-4 bg-bg-surface hover:-translate-y-0.5 hover:border-accent/60 active:translate-y-[2px] active:border-b-2"
-                        : "border-border-subtle border-b-4 bg-bg-surface/75 opacity-80 hover:opacity-100 hover:-translate-y-0.5 hover:border-border-strong active:translate-y-[2px] active:border-b-2"
+                      isIndividuallySelected
+                        ? "translate-y-[2px] border-accent bg-accent-tint border-b-2 ring-1 ring-accent/50 shadow-sm"
+                        : isCategoryHighlighted
+                        ? "border-accent/55 border-b-4 bg-bg-surface shadow-xs hover:-translate-y-0.5 hover:border-accent active:translate-y-[2px] active:border-b-2"
+                        : "border-border-subtle border-b-4 bg-bg-surface/60 opacity-45 hover:opacity-90 hover:-translate-y-0.5 hover:border-border-strong active:translate-y-[2px] active:border-b-2"
                     }`}
                   >
                     <span
                       className={`font-mono text-xs font-bold tracking-tight ${
-                        isSelected ? "text-accent" : "text-text-primary group-hover:text-accent"
+                        isIndividuallySelected || isCategoryHighlighted
+                          ? "text-accent"
+                          : "text-text-secondary group-hover:text-accent"
                       }`}
                     >
                       {legend}
@@ -167,33 +218,6 @@ export function Skills() {
           </div>
         </div>
       </motion.div>
-
-      {/* Category Selector Tabs */}
-      <div
-        role="tablist"
-        aria-label="Skill categories"
-        className="mb-8 flex flex-wrap gap-2"
-      >
-        {categories.map((cat) => {
-          const isActive = cat.id === activeCategory.id;
-          return (
-            <button
-              key={cat.id}
-              role="tab"
-              aria-selected={isActive}
-              type="button"
-              onClick={() => handleCategoryChange(cat.id)}
-              className={`rounded-lg border px-3.5 py-2 font-mono text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                isActive
-                  ? "border-accent bg-accent-tint text-accent font-semibold"
-                  : "border-border-subtle bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary"
-              }`}
-            >
-              {cat.shortLabel}
-            </button>
-          );
-        })}
-      </div>
 
       {/* Interactive Split: Technology Selector + Detail Inspector */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

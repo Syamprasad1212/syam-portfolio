@@ -62,7 +62,7 @@ export interface ExperienceItem {
 export interface CertificationItem {
   id: string;
   title: string;
-  issuer?: string;
+  url: string;
   score?: string;
   category: string;
 }
@@ -602,41 +602,39 @@ export const portfolioData = {
     },
     {
       id: "spark-tank",
-      title: "Spark Tank 4.0 Hackathon Winner",
-      context: "Vishnu Institute of Technology",
+      title: "Spark Tank 4.0 Hackathon – 4th Place Winner",
+      context: "Vishnu Institute of Technology (VITB)",
       category: "Hackathon",
       description:
-        "Won first place at the Spark Tank 4.0 Hackathon hosted at Vishnu Institute of Technology, Bhimavaram.",
+        "Secured 4th place among 80+ participating teams at the Spark Tank 4.0 Hackathon hosted by Vishnu Institute of Technology.",
     },
   ] satisfies AchievementItem[],
 
   certifications: [
     {
-      id: "cert-java-fs",
-      title: "Java Full Stack",
-      category: "Full Stack Development",
+      id: "cert-flipkart-grid",
+      title: "Flipkart GRID 7.0 – National Semi-Finalist",
+      url: "https://drive.google.com/file/d/1_FakHiH0w1YWSgkf8afnOos_yIdIzBkU/view?usp=sharing",
+      category: "National Competition",
     },
     {
-      id: "cert-python-fs",
-      title: "Python Full Stack",
-      category: "Full Stack Development",
+      id: "cert-nptel-privacy",
+      title: "NPTEL – Privacy and Security in Online Social Media",
+      url: "https://drive.google.com/file/d/1dDlthMX5JlypkeqbLBYZp5OnmZl3iHLh/view?usp=sharing",
+      score: "79 / 100",
+      category: "Academic Coursework",
     },
     {
-      id: "cert-devops",
-      title: "DevOps",
-      category: "Infrastructure & Delivery",
-    },
-    {
-      id: "cert-ai-rag-mcp",
-      title: "AI RAG Systems & MCPs",
+      id: "cert-enterprise-ai",
+      title: "Enterprise AI Engineering – RAG, Vector Search & MCP",
+      url: "https://drive.google.com/file/d/1-wJVZxoxaTuTPgWXl9yvIhTj1OHzPhX7/view?usp=sharing",
       category: "Generative & Agentic AI",
     },
     {
-      id: "cert-nptel",
-      title: "NPTEL Certification",
-      issuer: "NPTEL",
-      score: "79 / 100",
-      category: "Academic Coursework",
+      id: "cert-mern-internship",
+      title: "MERN Full Stack Development With Project – Virtual Internship",
+      url: "https://drive.google.com/file/d/1aXyVyNtK2En-HRqm5pgidLLVXYBUeQO2/view?usp=sharing",
+      category: "Full Stack Development",
     },
   ] satisfies CertificationItem[],
 
