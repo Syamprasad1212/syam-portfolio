@@ -138,7 +138,6 @@ export const portfolioData = {
   },
 
   navigation: [
-    { id: "home", label: "Home", href: "/#home" },
     { id: "about", label: "About", href: "/#about" },
     { id: "skills", label: "Skills", href: "/#skills" },
     { id: "projects", label: "Projects", href: "/#projects" },
@@ -158,7 +157,7 @@ export const portfolioData = {
       {
         title: "Algorithmic Rigor",
         detail:
-          "Solved 300+ Data Structures and Algorithms problems across LeetCode and GeeksforGeeks to sharpen problem-solving speed and correctness.",
+          "Focused on clean data structures, time/space complexity analysis, and structured problem solving in Java.",
       },
       {
         title: "AI & Backend Systems",
@@ -608,23 +607,6 @@ export const portfolioData = {
       category: "Hackathon",
       description:
         "Won first place at the Spark Tank 4.0 Hackathon hosted at Vishnu Institute of Technology, Bhimavaram.",
-    },
-    {
-      id: "dsa-300",
-      title: "300+ DSA Problems Solved",
-      context: "LeetCode & GeeksforGeeks",
-      category: "Problem Solving",
-      metric: "300+",
-      description:
-        "Consistently solved over 300 Data Structures and Algorithms problems across LeetCode and GeeksforGeeks.",
-    },
-    {
-      id: "manogya-intern",
-      title: "Python Full Stack Internship",
-      context: "Manogya Software Solutions · Dec 2024 – May 2025",
-      category: "Experience",
-      description:
-        "Completed industry internship as a Python Developer / Python Full Stack Developer, delivering a Spam Email Detection ML project.",
     },
   ] satisfies AchievementItem[],
 

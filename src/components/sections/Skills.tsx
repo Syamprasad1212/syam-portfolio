@@ -67,8 +67,36 @@ export function Skills() {
       index="02"
       label="Engineering Stack"
       title="Interactive Skills & Keycap Lab"
-      subtitle="Press or hover any 3D keycap below—or filter by category—to inspect how each technology is used across projects."
+      subtitle="Scan the core stack at a glance, or press any 3D keycap and category tab below to inspect practical project usage."
     >
+      {/* Recruiter Quick-Scan Summary */}
+      <div className="mb-8 rounded-2xl border border-border-subtle bg-bg-surface p-5 sm:p-6">
+        <p className="mb-4 font-mono text-xs uppercase tracking-wider text-text-muted">
+          Core Stack Summary
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {[
+            { label: "Programming", items: "Java, Python, C++, JavaScript" },
+            { label: "Web Development", items: "HTML, CSS, JavaScript" },
+            { label: "Data & ML", items: "NumPy, Pandas, Scikit-learn" },
+            { label: "Database & Tools", items: "SQL, PostgreSQL, Supabase, Git, GitHub" },
+            { label: "AI Systems", items: "RAG systems & MCP fundamentals" },
+          ].map((group) => (
+            <div
+              key={group.label}
+              className="rounded-xl border border-border-subtle bg-bg-elevated/60 p-3.5"
+            >
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                {group.label}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-text-primary">
+                {group.items}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* 3D Tactile Keycap Keyboard */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}

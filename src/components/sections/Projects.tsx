@@ -5,8 +5,6 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   ExternalLink,
   Clock,
@@ -17,15 +15,51 @@ import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { ArchitectureDiagram } from "@/components/projects/ArchitectureDiagram";
 import { GitHubIcon } from "@/components/icons/SocialIcons";
+import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const SHORT_PROJECT_LABELS: Record<string, string> = {
+  cinepredict: "01 · CinePredict",
+  "movie-ratings-analyzer": "02 · Ratings Analyzer",
+  wastewise: "03 · WasteWise",
+  "connect-mesh": "04 · Connect-Mesh",
+  "fraud-detection-ml": "05 · Fraud Detection (ML)",
+};
 
 export function Projects() {
   const pinWrapperRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const pillsContainerRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const activeIndexRef = useRef(0);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPinnedMode, setIsPinnedMode] = useState(false);
+
+  const { scrollToY } = useSmoothScroll();
   const projects = portfolioData.projects;
+
+  const setProgress = (p: number) => {
+    if (progressBarRef.current) {
+      const clamped = Math.max(0, Math.min(1, p));
+      progressBarRef.current.style.transform = `scaleX(${clamped})`;
+    }
+  };
+
+  // Keep active pill scrolled into view on mobile pill strip
+  useEffect(() => {
+    const container = pillsContainerRef.current;
+    if (!container) return;
+    const activeBtn = container.children[activeIndex] as HTMLElement | undefined;
+    if (activeBtn) {
+      activeBtn.scrollIntoView({
+        inline: "nearest",
+        block: "nearest",
+        behavior: "smooth",
+      });
+    }
+  }, [activeIndex]);
 
   useEffect(() => {
     const wrapper = pinWrapperRef.current;
@@ -33,9 +67,34 @@ export function Projects() {
     if (!wrapper || !track) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reducedMotion.matches || window.innerWidth < 768) {
+    const isDesktop = window.innerWidth >= 768;
+
+    if (reducedMotion.matches || !isDesktop) {
       queueMicrotask(() => setIsPinnedMode(false));
-      return;
+
+      // Mobile / reduced-motion vertical IntersectionObserver sync
+      const cards = Array.from(track.children) as HTMLElement[];
+      if (cards.length === 0) return;
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible.length > 0) {
+            const idx = cards.indexOf(visible[0].target as HTMLElement);
+            if (idx !== -1 && idx !== activeIndexRef.current) {
+              activeIndexRef.current = idx;
+              setActiveIndex(idx);
+              setProgress(idx / Math.max(1, projects.length - 1));
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -45% 0px", threshold: [0.2, 0.5, 0.8] }
+      );
+
+      cards.forEach((c) => observer.observe(c));
+      return () => observer.disconnect();
     }
 
     queueMicrotask(() => setIsPinnedMode(true));
@@ -50,15 +109,19 @@ export function Projects() {
           trigger: wrapper,
           pin: true,
           scrub: 0.75,
-          start: "top 88px",
+          start: "top 144px",
           end: () => `+=${Math.max(400, getDistance())}`,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
+            setProgress(self.progress);
             const idx = Math.min(
               projects.length - 1,
               Math.round(self.progress * (projects.length - 1))
             );
-            setActiveIndex(idx);
+            if (idx !== activeIndexRef.current) {
+              activeIndexRef.current = idx;
+              setActiveIndex(idx);
+            }
           },
         },
       });
@@ -69,7 +132,9 @@ export function Projects() {
 
   const jumpToProject = (index: number) => {
     const clamped = Math.max(0, Math.min(projects.length - 1, index));
+    activeIndexRef.current = clamped;
     setActiveIndex(clamped);
+    setProgress(clamped / Math.max(1, projects.length - 1));
 
     const wrapper = pinWrapperRef.current;
     const track = trackRef.current;
@@ -79,13 +144,17 @@ export function Projects() {
     if (trigger) {
       const progress = clamped / Math.max(1, projects.length - 1);
       const targetY = trigger.start + (trigger.end - trigger.start) * progress;
-      window.scrollTo({ top: targetY, behavior: "smooth" });
+      scrollToY(targetY);
       return;
     }
 
-    // Fallback horizontal scroll when ScrollTrigger pinning is disabled (e.g. reduced-motion)
     const card = track.children[clamped] as HTMLElement | undefined;
-    if (card) {
+    if (!card) return;
+
+    if (window.innerWidth < 768) {
+      const top = card.getBoundingClientRect().top + window.scrollY - 144;
+      scrollToY(top);
+    } else {
       wrapper.scrollTo({
         left: card.offsetLeft,
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -101,57 +170,60 @@ export function Projects() {
       index="03"
       label="Project Laboratory"
       title="Selected Engineering & ML Projects"
-      subtitle="Scroll smoothly through the pinned horizontal showcase on desktop, or open any project's case study for architecture and verified metrics."
+      subtitle="Scroll smoothly through the pinned horizontal showcase on desktop, or use the sticky project tabs to jump directly to any case study."
     >
-      <div
-        ref={pinWrapperRef}
-        className={isPinnedMode ? "md:overflow-hidden" : "md:overflow-x-auto md:snap-x md:snap-mandatory"}
-      >
-        {/* Desktop Pinned Showcase Controls */}
-        <div className="mb-6 hidden items-center justify-between gap-4 md:flex">
-          <div className="flex flex-wrap items-center gap-2">
-            {projects.map((p, idx) => {
-              const isActive = activeIndex === idx;
-              return (
-                <button
-                  key={p.slug}
-                  type="button"
-                  onClick={() => jumpToProject(idx)}
-                  className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    isActive
-                      ? "border-accent bg-accent-tint text-accent font-semibold"
-                      : "border-border-subtle bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary"
-                  }`}
-                >
-                  0{idx + 1} · {p.title}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => jumpToProject(activeIndex - 1)}
-              disabled={activeIndex === 0}
-              aria-label="Previous project"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-bg-surface text-text-secondary transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToProject(activeIndex + 1)}
-              disabled={activeIndex === projects.length - 1}
-              aria-label="Next project"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-bg-surface text-text-secondary transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
+      {/* Sticky Project Navigation Bar (stays visible below main 68px Navbar) */}
+      <div className="sticky top-[68px] z-30 -mx-4 mb-6 border-y border-border-subtle bg-bg-primary/90 px-4 pt-2.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div
+          ref={pillsContainerRef}
+          role="tablist"
+          aria-label="Project showcase navigation"
+          className="flex items-center gap-2 overflow-x-auto pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {projects.map((p, idx) => {
+            const isActive = activeIndex === idx;
+            const label = SHORT_PROJECT_LABELS[p.slug] ?? `0${idx + 1} · ${p.title}`;
+            return (
+              <button
+                key={p.slug}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => jumpToProject(idx)}
+                className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  isActive
+                    ? "border-accent bg-accent-tint text-accent font-semibold"
+                    : "border-border-subtle bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Horizontal Track on Desktop, Vertical Stack on Mobile */}
+        {/* Thin 2px Project Showcase Progress Indicator */}
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full overflow-hidden rounded-full bg-border-subtle/60"
+        >
+          <div
+            ref={progressBarRef}
+            style={{ transform: "scaleX(0)" }}
+            className="h-full w-full origin-left bg-accent transition-transform duration-150 ease-out"
+          />
+        </div>
+      </div>
+
+      {/* Horizontal Pinned Track on Desktop, Vertical Stack on Mobile */}
+      <div
+        ref={pinWrapperRef}
+        className={
+          isPinnedMode
+            ? "md:overflow-hidden"
+            : "md:overflow-x-auto md:snap-x md:snap-mandatory"
+        }
+      >
         <div
           ref={trackRef}
           className="grid grid-cols-1 gap-6 md:flex md:w-max md:gap-6 md:will-change-transform"

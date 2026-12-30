@@ -10,10 +10,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface SmoothScrollContextValue {
   scrollToSection: (id: string, updateHistory?: boolean) => void;
+  scrollToY: (y: number) => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
   scrollToSection: () => {},
+  scrollToY: () => {},
 });
 
 const NAVBAR_OFFSET = -72;
@@ -100,6 +102,19 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     [pathname, router, scrollToElement]
   );
 
+  const scrollToY = useCallback((y: number) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(y, { duration: 0.75 });
+    } else {
+      window.scrollTo({
+        top: y,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
+    }
+  }, []);
+
   // Handle initial hash & browser back/forward navigation
   useEffect(() => {
     if (pathname !== "/") return;
@@ -124,7 +139,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   }, [pathname, scrollToElement]);
 
   return (
-    <SmoothScrollContext.Provider value={{ scrollToSection }}>
+    <SmoothScrollContext.Provider value={{ scrollToSection, scrollToY }}>
       {children}
     </SmoothScrollContext.Provider>
   );

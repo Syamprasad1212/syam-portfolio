@@ -25,7 +25,7 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const sectionIds = portfolioData.navigation.map((item) => item.id);
+    const sectionIds = ["home", ...portfolioData.navigation.map((item) => item.id)];
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);

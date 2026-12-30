@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 import { SectionWrapper } from "@/components/ui/SectionWrapper";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { GitHubIcon } from "@/components/icons/SocialIcons";
 
 interface GitHubUser {
@@ -39,6 +40,8 @@ export function Activity() {
   const [user, setUser] = useState<GitHubUser | null>(null);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
   const [errorMsg, setErrorMsg] = useState<string>("");
+
+  const { dsa } = portfolioData;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -84,14 +87,14 @@ export function Activity() {
   return (
     <SectionWrapper
       id="activity"
-      index="08"
-      label="Developer Activity"
-      title="Open Source & Problem Solving"
-      subtitle="Live public GitHub activity for Syamprasad1212 alongside verified DSA practice."
+      index="07"
+      label="Open Source & Problem Solving"
+      title="GitHub & DSA Activity"
+      subtitle="Live public GitHub repositories for Syamprasad1212 alongside verified Data Structures and Algorithms practice."
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: GitHub Public Activity */}
-        <div className="lg:col-span-8 rounded-xl border border-border-subtle bg-bg-surface p-6">
+        <div className="lg:col-span-7 rounded-xl border border-border-subtle bg-bg-surface p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
             <div className="flex items-center gap-2.5">
               <GitHubIcon className="h-5 w-5 text-accent" />
@@ -237,40 +240,50 @@ export function Activity() {
           )}
         </div>
 
-        {/* Right: DSA Platforms (Verified 300+ Problems + Safe Placeholders) */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-xl border border-border-subtle bg-bg-surface p-6">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent">
-              <Code2 className="h-4 w-4" aria-hidden="true" />
-              <span>Competitive &amp; DSA</span>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-text-primary">
-              300+ Problems
-            </p>
-            <p className="mt-1 text-sm text-text-secondary">
-              Verified problem solving across LeetCode and GeeksforGeeks, primarily using Java.
-            </p>
-
-            <div className="mt-5 space-y-2.5">
-              <div className="rounded-lg border border-dashed border-border-subtle bg-bg-elevated/50 px-3.5 py-2.5">
-                <p className="font-mono text-xs font-medium text-text-primary">
-                  LeetCode
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] text-text-muted">
-                  {portfolioData.profile.links.leetcode.label}
-                </p>
+        {/* Right: Consolidated DSA & Problem Solving */}
+        <div className="lg:col-span-5">
+          <SpotlightCard className="flex h-full flex-col justify-between rounded-xl border border-border-subtle bg-bg-surface p-6">
+            <div>
+              <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-4">
+                <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent">
+                  <Code2 className="h-4 w-4" aria-hidden="true" />
+                  <span>DSA &amp; Problem Solving</span>
+                </div>
+                <span className="rounded-md border border-border-subtle bg-bg-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-text-primary">
+                  Primary: {dsa.primaryLanguage}
+                </span>
               </div>
 
-              <div className="rounded-lg border border-dashed border-border-subtle bg-bg-elevated/50 px-3.5 py-2.5">
-                <p className="font-mono text-xs font-medium text-text-primary">
-                  GeeksforGeeks
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] text-text-muted">
-                  {portfolioData.profile.links.geeksforgeeks.label}
-                </p>
+              <div className="mt-5 flex items-baseline gap-3">
+                <span className="font-mono text-4xl font-bold text-accent">
+                  {dsa.problemsSolved}
+                </span>
+                <span className="text-sm font-medium text-text-primary">
+                  Problems Solved
+                </span>
+              </div>
+
+              <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+                {dsa.summary}
+              </p>
+            </div>
+
+            <div className="mt-6 space-y-3 border-t border-border-subtle pt-4">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-text-muted">
+                Active Practice Platforms
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {dsa.platforms.map((platform) => (
+                  <span
+                    key={platform}
+                    className="rounded-lg border border-border-subtle bg-bg-elevated px-3.5 py-2 font-mono text-xs font-semibold text-text-primary"
+                  >
+                    {platform}
+                  </span>
+                ))}
               </div>
             </div>
-          </div>
+          </SpotlightCard>
         </div>
       </div>
     </SectionWrapper>

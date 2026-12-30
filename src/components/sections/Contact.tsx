@@ -14,7 +14,7 @@ export function Contact() {
   return (
     <SectionWrapper
       id="contact"
-      index="09"
+      index="08"
       label="Contact"
       title="Have an interesting idea? Let's build something."
       subtitle="Open to software engineering internships, backend/AI collaborations, and building practical products."

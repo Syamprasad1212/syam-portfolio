@@ -44,8 +44,7 @@ export function CommandPalette() {
       { id: "nav-experience", sectionId: "experience", label: "Experience" },
       { id: "nav-achievements", sectionId: "achievements", label: "Achievements" },
       { id: "nav-certifications", sectionId: "certifications", label: "Certifications" },
-      { id: "nav-dsa", sectionId: "dsa", label: "DSA & Problem Solving" },
-      { id: "nav-activity", sectionId: "activity", label: "Developer Activity" },
+      { id: "nav-activity", sectionId: "activity", label: "Open Source & Problem Solving" },
       { id: "nav-contact", sectionId: "contact", label: "Contact" },
     ].map((sec) => ({
       id: sec.id,

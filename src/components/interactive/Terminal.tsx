@@ -113,21 +113,32 @@ export function Terminal() {
         return (
           <div className="space-y-1.5">
             <p className="text-text-muted">Click any project to open its case study:</p>
-            <ul className="space-y-1">
-              {portfolioData.projects.map((project) => (
-                <li key={project.slug} className="flex items-center justify-between gap-2">
-                  <Link
-                    href={`/projects/${project.slug}`}
-                    className="group inline-flex items-center gap-1 text-accent hover:underline"
+            <ul className="space-y-1.5">
+              {portfolioData.projects.map((project) => {
+                const displayTitle =
+                  project.slug === "fraud-detection-ml"
+                    ? "Fraud Detection (ML)"
+                    : project.title;
+                return (
+                  <li
+                    key={project.slug}
+                    className="flex items-center justify-between gap-3"
                   >
-                    <span>{project.title}</span>
-                    <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </Link>
-                  <span className="text-[11px] text-text-muted">
-                    {project.status === "In Progress" ? "[In Progress]" : project.category}
-                  </span>
-                </li>
-              ))}
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="group inline-flex min-w-0 items-center gap-1 text-accent hover:underline"
+                    >
+                      <span className="truncate">{displayTitle}</span>
+                      <ArrowUpRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </Link>
+                    <span className="shrink-0 whitespace-nowrap text-[11px] text-text-muted">
+                      {project.status === "In Progress"
+                        ? "[In Progress]"
+                        : project.category.split("·")[0].trim()}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         );

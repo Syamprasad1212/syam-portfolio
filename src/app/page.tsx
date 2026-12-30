@@ -7,7 +7,6 @@ import { Projects } from "@/components/sections/Projects";
 import { Experience } from "@/components/sections/Experience";
 import { Achievements } from "@/components/sections/Achievements";
 import { Certifications } from "@/components/sections/Certifications";
-import { DSA } from "@/components/sections/DSA";
 import { Activity } from "@/components/sections/Activity";
 import { Contact } from "@/components/sections/Contact";
 
@@ -23,7 +22,6 @@ export default function HomePage() {
         <Experience />
         <Achievements />
         <Certifications />
-        <DSA />
         <Activity />
         <Contact />
       </main>

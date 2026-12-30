@@ -25,6 +25,11 @@ export const metadata: Metadata = {
   title: "Syam Prasad — Software Engineer & Developer",
   description:
     "Personal portfolio of Syam Prasad — Software Engineer, Full Stack Developer, and AI Enthusiast. Turning ideas into working products.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
   keywords: [
     "Syam Prasad",
     "Software Engineer",

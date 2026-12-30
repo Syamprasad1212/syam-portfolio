@@ -17,7 +17,7 @@ export function About() {
     { label: "Education", value: profile.education.degree },
     { label: "Institution", value: profile.education.college },
     { label: "Graduation", value: profile.education.graduationYear },
-    { label: "DSA Practice", value: "300+ Problems (LeetCode & GfG)" },
+    { label: "Primary Language", value: "Java & Python" },
     { label: "Primary Focus", value: "Backend, Full Stack & Applied AI" },
   ];
 
@@ -61,6 +61,15 @@ export function About() {
               ))}
             </dl>
           </div>
+
+          <blockquote className="mt-4 rounded-xl border border-border-subtle bg-bg-surface/60 px-5 py-4 text-xs leading-relaxed text-text-muted">
+            <p className="italic text-text-secondary">
+              &ldquo;{profile.quote.text}&rdquo;
+            </p>
+            <footer className="mt-1.5 font-mono text-[11px] text-text-muted">
+              — {profile.quote.attribution}
+            </footer>
+          </blockquote>
         </motion.div>
 
         {/* Right: 2x2 Focus Grid */}
