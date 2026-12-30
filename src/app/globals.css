@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eff3f8;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent: #047857;
+  --accent-muted: #065f46;
+  --accent-tint: rgba(4, 120, 87, 0.09);
+  --accent-fg: #ffffff;
+  --grid-line: rgba(15, 23, 42, 0.042);
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.045), 0 6px 18px rgba(15, 23, 42, 0.035);
+}
+
+html.dark {
+  --bg-primary: #0a0c0e;
+  --bg-surface: #111418;
+  --bg-elevated: #161b22;
+  --border-subtle: #1e252e;
+  --border-strong: #2d3744;
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --accent: #34d399;
+  --accent-muted: #10b981;
+  --accent-tint: rgba(52, 211, 153, 0.1);
+  --accent-fg: #06120c;
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --card-shadow: none;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-muted: var(--accent-muted);
+  --color-accent-tint: var(--accent-tint);
+  --font-sans: var(--font-sans-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+html:not(.dark) body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.065), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 20%, rgba(14, 165, 233, 0.04), transparent);
+}
+
+/* Subtle architectural engineering grid */
+.lab-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
