@@ -36,3 +36,42 @@ export function LinkedInIcon({ className = "h-4 w-4" }: { className?: string }) 
     </svg>
   );
 }
+
+export function LeetCodeIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M15 4l-7 8 7 8" />
+      <path d="M11 12h9" />
+      <path d="M16.5 7.5a6.5 6.5 0 0 1 0 9" />
+    </svg>
+  );
+}
+
+export function GeeksforGeeksIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="12" r="4" />
+      <circle cx="16" cy="12" r="4" />
+      <path d="M6 12h4" />
+      <path d="M14 12h4" />
+    </svg>
+  );
+}
